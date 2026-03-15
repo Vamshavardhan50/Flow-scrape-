@@ -1,0 +1,2852 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlowScrape 2.0 - AI Web Scraping Platform</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <!-- EmailJS SDK -->
+    <script
+      type="text/javascript"
+      src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"
+    ></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary: #6366f1;
+        --primary-light: #818cf8;
+        --primary-dark: #4f46e5;
+        --accent: #06b6d4;
+        --accent-light: #22d3ee;
+        --green: #10b981;
+        --green-light: #34d399;
+        --orange: #f59e0b;
+        --pink: #ec4899;
+        --bg-dark: #030712;
+        --bg-card: rgba(255, 255, 255, 0.03);
+        --bg-card-hover: rgba(255, 255, 255, 0.06);
+        --text-white: #f8fafc;
+        --text-muted: #64748b;
+        --text-dim: #475569;
+        --border: rgba(255, 255, 255, 0.06);
+        --border-hover: rgba(99, 102, 241, 0.4);
+        --glow-primary: rgba(99, 102, 241, 0.15);
+        --glow-accent: rgba(6, 182, 212, 0.15);
+      }
+
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: var(--bg-dark);
+        color: var(--text-white);
+        line-height: 1.7;
+        overflow-x: hidden;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Animated Background */
+      .bg-grid {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image:
+          linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+        background-size: 60px 60px;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .bg-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: 0;
+        pointer-events: none;
+        animation: orbFloat 8s ease-in-out infinite;
+      }
+
+      .bg-orb-1 {
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(
+          circle,
+          rgba(99, 102, 241, 0.08),
+          transparent
+        );
+        top: -200px;
+        right: -200px;
+      }
+
+      .bg-orb-2 {
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(6, 182, 212, 0.06),
+          transparent
+        );
+        bottom: -100px;
+        left: -200px;
+        animation-delay: -3s;
+      }
+
+      .bg-orb-3 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(
+          circle,
+          rgba(236, 72, 153, 0.05),
+          transparent
+        );
+        top: 50%;
+        left: 50%;
+        animation-delay: -5s;
+      }
+
+      @keyframes orbFloat {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        33% {
+          transform: translate(30px, -20px) scale(1.05);
+        }
+        66% {
+          transform: translate(-20px, 20px) scale(0.95);
+        }
+      }
+
+      /* Particles */
+      .particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .particle {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: var(--primary-light);
+        border-radius: 50%;
+        opacity: 0;
+        animation: particleRise linear infinite;
+      }
+
+      @keyframes particleRise {
+        0% {
+          opacity: 0;
+          transform: translateY(100vh) scale(0);
+        }
+        10% {
+          opacity: 0.6;
+        }
+        90% {
+          opacity: 0.3;
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-10vh) scale(1);
+        }
+      }
+
+      /* Header */
+      header {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 100;
+        padding: 16px 24px;
+        transition: all 0.3s;
+      }
+
+      header.scrolled {
+        background: rgba(3, 7, 18, 0.8);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 18px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text-white);
+      }
+
+      .logo-mark {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .logo-mark::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          transparent 40%,
+          rgba(255, 255, 255, 0.2) 50%,
+          transparent 60%
+        );
+        animation: logoShine 3s ease-in-out infinite;
+      }
+
+      @keyframes logoShine {
+        0%,
+        100% {
+          transform: translateX(-100%);
+        }
+        50% {
+          transform: translateX(100%);
+        }
+      }
+
+      .logo-version {
+        font-size: 10px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 600;
+      }
+
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+
+      .nav-links {
+        display: none;
+        gap: 28px;
+        list-style: none;
+      }
+
+      .nav-links a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 500;
+        transition: color 0.3s;
+        position: relative;
+      }
+
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--primary);
+        transition: width 0.3s;
+      }
+
+      .nav-links a:hover {
+        color: var(--text-white);
+      }
+
+      .nav-links a:hover::after {
+        width: 100%;
+      }
+
+      .nav-cta {
+        padding: 8px 20px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        font-family: inherit;
+      }
+
+      .nav-cta:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 20px var(--glow-primary);
+      }
+
+      @media (min-width: 768px) {
+        .nav-links {
+          display: flex;
+        }
+      }
+
+      /* Hero */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+        padding: 120px 24px 80px;
+      }
+
+      .hero-inner {
+        max-width: 900px;
+        text-align: center;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        padding: 6px 16px;
+        border-radius: 100px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--primary-light);
+        margin-bottom: 32px;
+        animation: fadeInDown 0.6s ease-out;
+      }
+
+      .hero-badge .dot {
+        width: 6px;
+        height: 6px;
+        background: var(--green);
+        border-radius: 50%;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(1.5);
+        }
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hero h1 {
+        font-size: clamp(40px, 7vw, 72px);
+        font-weight: 900;
+        line-height: 1.05;
+        margin-bottom: 24px;
+        letter-spacing: -2px;
+        animation: fadeInUp 0.8s ease-out;
+      }
+
+      .gradient-text {
+        background: linear-gradient(
+          135deg,
+          var(--primary-light),
+          var(--accent)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero-subtitle {
+        font-size: 17px;
+        color: var(--text-muted);
+        max-width: 580px;
+        margin: 0 auto 24px;
+        animation: fadeInUp 0.8s ease-out 0.1s both;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Voice Demo */
+      .voice-demo {
+        margin: 40px auto;
+        max-width: 500px;
+        animation: fadeInUp 0.8s ease-out 0.15s both;
+      }
+
+      .voice-bubble {
+        background: rgba(99, 102, 241, 0.08);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 16px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .voice-bubble::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 200%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(99, 102, 241, 0.05),
+          transparent
+        );
+        animation: voiceSweep 3s ease-in-out infinite;
+      }
+
+      @keyframes voiceSweep {
+        0% {
+          transform: translateX(-50%);
+        }
+        100% {
+          transform: translateX(50%);
+        }
+      }
+
+      .mic-icon {
+        width: 44px;
+        height: 44px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+        animation: micPulse 2s ease-in-out infinite;
+        position: relative;
+        z-index: 1;
+      }
+
+      @keyframes micPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 0 12px rgba(99, 102, 241, 0);
+        }
+      }
+
+      .voice-text {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+        color: var(--text-white);
+        text-align: left;
+        position: relative;
+        z-index: 1;
+      }
+
+      .voice-text .typed-cursor {
+        display: inline-block;
+        width: 2px;
+        height: 16px;
+        background: var(--primary-light);
+        margin-left: 2px;
+        animation: blink 1s step-end infinite;
+        vertical-align: middle;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .voice-response {
+        margin-top: 12px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        animation: fadeInUp 0.5s ease-out 2s both;
+      }
+
+      .response-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .tag-success {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--green-light);
+      }
+
+      .tag-info {
+        background: rgba(6, 182, 212, 0.1);
+        border: 1px solid rgba(6, 182, 212, 0.2);
+        color: var(--accent-light);
+      }
+
+      .tag-warn {
+        background: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(245, 158, 11, 0.2);
+        color: var(--orange);
+      }
+
+      /* Hero Actions */
+      .hero-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 40px;
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+      }
+
+      .btn-primary {
+        padding: 14px 32px;
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        font-family: inherit;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-primary::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          transparent 40%,
+          rgba(255, 255, 255, 0.1) 50%,
+          transparent 60%
+        );
+        transform: translateX(-100%);
+        transition: transform 0.6s;
+      }
+
+      .btn-primary:hover::before {
+        transform: translateX(100%);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px var(--glow-primary);
+      }
+
+      .btn-secondary {
+        padding: 14px 32px;
+        background: transparent;
+        color: var(--text-white);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        font-family: inherit;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--primary);
+        background: var(--glow-primary);
+        transform: translateY(-2px);
+      }
+
+      /* Stats */
+      .stats-bar {
+        display: flex;
+        justify-content: center;
+        gap: 48px;
+        flex-wrap: wrap;
+        margin-top: 60px;
+        animation: fadeInUp 0.8s ease-out 0.3s both;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-number {
+        font-size: 28px;
+        font-weight: 800;
+        background: linear-gradient(
+          135deg,
+          var(--text-white),
+          var(--primary-light)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      /* Workflow Section */
+      .workflow-section {
+        padding: 100px 24px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .workflow-demo {
+        max-width: 800px;
+        margin: 0 auto;
+        background: rgba(99, 102, 241, 0.03);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .workflow-demo::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          var(--primary),
+          var(--accent),
+          var(--pink)
+        );
+      }
+
+      .workflow-nodes {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        position: relative;
+      }
+
+      .workflow-node {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 20px;
+        text-align: center;
+        min-width: 120px;
+        position: relative;
+        opacity: 0;
+        animation: nodeAppear 0.5s ease-out forwards;
+      }
+
+      .workflow-node:nth-child(1) {
+        animation-delay: 0.5s;
+      }
+      .workflow-node:nth-child(2) {
+        animation-delay: 1s;
+      }
+      .workflow-node:nth-child(3) {
+        animation-delay: 1.5s;
+      }
+      .workflow-node:nth-child(4) {
+        animation-delay: 2s;
+      }
+      .workflow-node:nth-child(5) {
+        animation-delay: 2.5s;
+      }
+
+      @keyframes nodeAppear {
+        from {
+          opacity: 0;
+          transform: scale(0.8) translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .workflow-node.active {
+        border-color: var(--primary);
+        box-shadow: 0 0 20px var(--glow-primary);
+      }
+
+      .node-icon {
+        font-size: 24px;
+        margin-bottom: 6px;
+      }
+
+      .node-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .node-connector {
+        width: 32px;
+        height: 2px;
+        background: var(--border);
+        position: relative;
+        opacity: 0;
+        animation: connectorAppear 0.3s ease-out forwards;
+        flex-shrink: 0;
+      }
+
+      .node-connector:nth-of-type(2) {
+        animation-delay: 0.75s;
+      }
+      .node-connector:nth-of-type(4) {
+        animation-delay: 1.25s;
+      }
+      .node-connector:nth-of-type(6) {
+        animation-delay: 1.75s;
+      }
+      .node-connector:nth-of-type(8) {
+        animation-delay: 2.25s;
+      }
+
+      @keyframes connectorAppear {
+        from {
+          opacity: 0;
+          width: 0;
+        }
+        to {
+          opacity: 1;
+          width: 32px;
+        }
+      }
+
+      .node-connector .data-dot {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background: var(--accent);
+        border-radius: 50%;
+        top: -2px;
+        animation: dataFlow 1.5s ease-in-out infinite;
+        box-shadow: 0 0 8px var(--accent);
+      }
+
+      @keyframes dataFlow {
+        0% {
+          left: 0;
+          opacity: 0;
+        }
+        20% {
+          opacity: 1;
+        }
+        80% {
+          opacity: 1;
+        }
+        100% {
+          left: calc(100% - 6px);
+          opacity: 0;
+        }
+      }
+
+      .workflow-label {
+        text-align: center;
+        margin-top: 24px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .workflow-label strong {
+        color: var(--primary-light);
+      }
+
+      /* Section Header */
+      .section-header {
+        text-align: center;
+        margin-bottom: 64px;
+      }
+
+      .section-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--primary-light);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 16px;
+      }
+
+      .section-header h2 {
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 900;
+        letter-spacing: -1.5px;
+        margin-bottom: 16px;
+      }
+
+      .section-header p {
+        font-size: 16px;
+        color: var(--text-muted);
+        max-width: 500px;
+        margin: 0 auto;
+      }
+
+      /* Features Section */
+      .features-section {
+        padding: 100px 24px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .bento-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      @media (min-width: 768px) {
+        .bento-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .bento-grid .feature-card.wide {
+          grid-column: span 2;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .bento-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .bento-grid .feature-card.wide {
+          grid-column: span 2;
+        }
+      }
+
+      .feature-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 28px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        cursor: default;
+      }
+
+      .feature-card::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--primary),
+          transparent
+        );
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+
+      .feature-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+          rgba(99, 102, 241, 0.06),
+          transparent 40%
+        );
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+
+      .feature-card:hover {
+        border-color: var(--border-hover);
+        background: var(--bg-card-hover);
+        transform: translateY(-4px);
+      }
+
+      .feature-card:hover::before {
+        opacity: 1;
+      }
+
+      .feature-card:hover::after {
+        opacity: 1;
+      }
+
+      .feature-card-inner {
+        position: relative;
+        z-index: 1;
+      }
+
+      .feature-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 16px;
+      }
+
+      .icon-purple {
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+      }
+      .icon-cyan {
+        background: rgba(6, 182, 212, 0.1);
+        border: 1px solid rgba(6, 182, 212, 0.2);
+      }
+      .icon-green {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+      }
+      .icon-orange {
+        background: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(245, 158, 11, 0.2);
+      }
+      .icon-pink {
+        background: rgba(236, 72, 153, 0.1);
+        border: 1px solid rgba(236, 72, 153, 0.2);
+      }
+
+      .feature-card h3 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .feature-card p {
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.6;
+      }
+
+      .feature-tag {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 12px;
+      }
+
+      .tag-new {
+        background: rgba(99, 102, 241, 0.15);
+        color: var(--primary-light);
+      }
+      .tag-ai {
+        background: rgba(6, 182, 212, 0.15);
+        color: var(--accent-light);
+      }
+      .tag-beta {
+        background: rgba(236, 72, 153, 0.15);
+        color: var(--pink);
+      }
+
+      /* Highlight Section */
+      .highlight-section {
+        padding: 100px 24px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .highlight-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 80px;
+      }
+
+      .highlight-item {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 40px;
+        align-items: center;
+      }
+
+      @media (min-width: 768px) {
+        .highlight-item {
+          grid-template-columns: 1fr 1fr;
+        }
+        .highlight-item.reverse .highlight-content {
+          order: 2;
+        }
+        .highlight-item.reverse .highlight-visual {
+          order: 1;
+        }
+      }
+
+      .highlight-content {
+        max-width: 460px;
+      }
+
+      .highlight-number {
+        font-size: 64px;
+        font-weight: 900;
+        background: linear-gradient(
+          135deg,
+          rgba(99, 102, 241, 0.2),
+          rgba(6, 182, 212, 0.2)
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+        margin-bottom: 16px;
+      }
+
+      .highlight-content h3 {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 12px;
+        letter-spacing: -0.5px;
+      }
+
+      .highlight-content p {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin-bottom: 20px;
+      }
+
+      .highlight-features {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .highlight-features li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .highlight-features li .check {
+        width: 20px;
+        height: 20px;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        flex-shrink: 0;
+      }
+
+      .highlight-visual {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        min-height: 280px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .highlight-visual::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+      }
+
+      /* Chat Demo */
+      .chat-demo {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .chat-message {
+        max-width: 85%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 12px;
+        line-height: 1.5;
+        opacity: 0;
+        animation: chatAppear 0.4s ease-out forwards;
+      }
+
+      .chat-message:nth-child(1) {
+        animation-delay: 0.5s;
+      }
+      .chat-message:nth-child(2) {
+        animation-delay: 1.5s;
+      }
+      .chat-message:nth-child(3) {
+        animation-delay: 2.5s;
+      }
+      .chat-message:nth-child(4) {
+        animation-delay: 3.5s;
+      }
+
+      @keyframes chatAppear {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .chat-user {
+        background: rgba(99, 102, 241, 0.15);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        color: var(--text-white);
+        align-self: flex-end;
+        border-bottom-right-radius: 4px;
+      }
+
+      .chat-ai {
+        background: rgba(6, 182, 212, 0.1);
+        border: 1px solid rgba(6, 182, 212, 0.15);
+        color: var(--text-white);
+        align-self: flex-start;
+        border-bottom-left-radius: 4px;
+      }
+
+      /* Monitor Demo */
+      .monitor-demo {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .monitor-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 12px;
+      }
+
+      .monitor-status {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .status-running {
+        background: var(--green);
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+      .status-complete {
+        background: var(--accent);
+      }
+      .status-queued {
+        background: var(--orange);
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      .monitor-name {
+        flex: 1;
+        color: var(--text-white);
+        font-weight: 500;
+      }
+
+      .monitor-metric {
+        color: var(--text-muted);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+      }
+
+      /* Waitlist Section */
+      .waitlist-section {
+        padding: 100px 24px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .waitlist-wrapper {
+        max-width: 500px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .waitlist-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 40px 32px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .waitlist-card::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          var(--primary),
+          var(--accent),
+          var(--pink)
+        );
+      }
+
+      .success-message {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        color: var(--green-light);
+        padding: 12px 16px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        font-weight: 500;
+        display: none;
+        animation: fadeInDown 0.4s ease-out;
+      }
+
+      .success-message.show {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .error-alert {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        padding: 12px 16px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        font-weight: 500;
+        display: none;
+        animation: fadeInDown 0.4s ease-out;
+      }
+
+      .error-alert.show {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .form-group {
+        margin-bottom: 14px;
+        text-align: left;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-white);
+        font-family: inherit;
+        transition: all 0.3s;
+      }
+
+      .form-input::placeholder {
+        color: var(--text-dim);
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(99, 102, 241, 0.05);
+        box-shadow: 0 0 0 4px var(--glow-primary);
+      }
+
+      .form-input.error {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+      }
+
+      .error-message {
+        color: #fca5a5;
+        font-size: 11px;
+        margin-top: 4px;
+        display: none;
+      }
+
+      .error-message.show {
+        display: block;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 20px 0;
+        text-align: left;
+      }
+
+      .checkbox-row input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--primary);
+        margin-top: 2px;
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+
+      .checkbox-row label {
+        font-size: 12px;
+        color: var(--text-muted);
+        cursor: pointer;
+        line-height: 1.5;
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 400;
+      }
+
+      .checkbox-row label a {
+        color: var(--primary-light);
+        text-decoration: none;
+      }
+
+      .checkbox-row label a:hover {
+        text-decoration: underline;
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(
+          135deg,
+          var(--primary),
+          var(--primary-dark)
+        );
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: inherit;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .submit-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          transparent 40%,
+          rgba(255, 255, 255, 0.1) 50%,
+          transparent 60%
+        );
+        transform: translateX(-100%);
+        transition: transform 0.6s;
+      }
+
+      .submit-btn:hover:not(:disabled)::before {
+        transform: translateX(100%);
+      }
+
+      .submit-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px var(--glow-primary);
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* Loading Spinner */
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        display: none;
+      }
+
+      .spinner.show {
+        display: block;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Email Sending Status */
+      .email-status {
+        margin-top: 12px;
+        font-size: 11px;
+        color: var(--text-muted);
+        display: none;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .email-status.show {
+        display: flex;
+        justify-content: center;
+      }
+
+      .email-status .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+
+      .email-status .status-dot.sending {
+        background: var(--orange);
+        animation: pulse 1s ease-in-out infinite;
+      }
+
+      .email-status .status-dot.sent {
+        background: var(--green);
+      }
+
+      .email-status .status-dot.failed {
+        background: #ef4444;
+      }
+
+      /* Social Count */
+      .social-count {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .avatar-stack {
+        display: flex;
+      }
+
+      .avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid var(--bg-dark);
+        margin-left: -8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .avatar:first-child {
+        margin-left: 0;
+      }
+
+      .avatar-1 {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      }
+      .avatar-2 {
+        background: linear-gradient(135deg, #06b6d4, #14b8a6);
+      }
+      .avatar-3 {
+        background: linear-gradient(135deg, #ec4899, #f43f5e);
+      }
+      .avatar-4 {
+        background: linear-gradient(135deg, #f59e0b, #ef4444);
+      }
+      .avatar-count {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-muted);
+        font-size: 10px;
+      }
+
+      .join-count {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .join-count strong {
+        color: var(--primary-light);
+        font-weight: 700;
+      }
+
+      /* Testimonials */
+      .testimonials-section {
+        padding: 80px 24px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+
+      .testimonial-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        transition: all 0.3s;
+      }
+
+      .testimonial-card:hover {
+        border-color: var(--border-hover);
+        transform: translateY(-2px);
+      }
+
+      .testimonial-stars {
+        color: #fbbf24;
+        font-size: 12px;
+        margin-bottom: 12px;
+        letter-spacing: 2px;
+      }
+
+      .testimonial-text {
+        font-size: 13px;
+        color: var(--text-white);
+        line-height: 1.6;
+        margin-bottom: 16px;
+      }
+
+      .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .author-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .author-info .name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .author-info .role {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 40px 24px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .footer-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+      }
+
+      .footer-left {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 20px;
+      }
+
+      .footer-links a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 12px;
+        transition: color 0.3s;
+      }
+
+      .footer-links a:hover {
+        color: var(--primary-light);
+      }
+
+      /* Scroll Animate */
+      .scroll-animate {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .scroll-animate.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Toast Notification */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        padding: 14px 20px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 500;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transform: translateY(100px);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        max-width: 400px;
+      }
+
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .toast-success {
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        color: var(--green-light);
+        backdrop-filter: blur(20px);
+      }
+
+      .toast-error {
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+        backdrop-filter: blur(20px);
+      }
+
+      .toast-info {
+        background: rgba(99, 102, 241, 0.15);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        color: var(--primary-light);
+        backdrop-filter: blur(20px);
+      }
+
+      @media (max-width: 768px) {
+        .stats-bar {
+          gap: 24px;
+        }
+        .workflow-nodes {
+          flex-direction: column;
+        }
+        .node-connector {
+          width: 2px !important;
+          height: 24px;
+          animation-name: connectorAppearV !important;
+        }
+        @keyframes connectorAppearV {
+          from {
+            opacity: 0;
+            height: 0;
+          }
+          to {
+            opacity: 1;
+            height: 24px;
+          }
+        }
+        .node-connector .data-dot {
+          animation-name: dataFlowV;
+        }
+        @keyframes dataFlowV {
+          0% {
+            top: 0;
+            left: -2px;
+            opacity: 0;
+          }
+          20% {
+            opacity: 1;
+          }
+          80% {
+            opacity: 1;
+          }
+          100% {
+            top: calc(100% - 6px);
+            left: -2px;
+            opacity: 0;
+          }
+        }
+        .toast {
+          left: 24px;
+          right: 24px;
+          bottom: 16px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Background -->
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+    <div class="particles" id="particles"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Header -->
+    <header id="header">
+      <div class="header-content">
+        <a href="#" class="logo">
+          <span>Flow Scrape</span>
+        </a>
+        <nav>
+          <ul class="nav-links">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#testimonials">Reviews</a></li>
+          </ul>
+          <a href="#waitlist" class="nav-cta">Join Waitlist</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          Early Access Opening Soon
+        </div>
+        <h1>
+          Web Scraping<br />
+          Powered by <span class="gradient-text">Conversation</span>
+        </h1>
+        <p class="hero-subtitle">
+          Stop writing scripts. Just describe the data you need. FlowScrape's AI
+          builds, executes, and maintains your scraping workflows automatically.
+        </p>
+        <div class="voice-demo">
+          <div class="voice-bubble">
+            <div class="mic-icon">🎤</div>
+            <div class="voice-text">
+              <span id="typedText"></span>
+              <span class="typed-cursor"></span>
+            </div>
+          </div>
+          <div class="voice-response">
+            <span class="response-tag tag-success">✓ Workflow Generated</span>
+            <span class="response-tag tag-info">5 Nodes Created</span>
+            <span class="response-tag tag-warn">⚡ Ready to Execute</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a href="#waitlist" class="btn-primary">Get Early Access</a>
+          <a href="#features" class="btn-secondary">See Features</a>
+        </div>
+        <div class="stats-bar">
+          <div class="stat-item">
+            <div class="stat-number" id="statCount">1,240+</div>
+            <div class="stat-label">On Waitlist</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">60s</div>
+            <div class="stat-label">Setup Time</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">99.2%</div>
+            <div class="stat-label">Uptime</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">0</div>
+            <div class="stat-label">Code Required</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workflow Demo -->
+    <section class="workflow-section" id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">⚡ Live Demo</div>
+          <h2>Watch It <span class="gradient-text">Build Itself</span></h2>
+          <p>Your voice command becomes a working pipeline in seconds</p>
+        </div>
+        <div class="workflow-demo scroll-animate">
+          <div class="workflow-nodes">
+            <div class="workflow-node active">
+              <div class="node-icon">🎤</div>
+              <div class="node-label">Voice Input</div>
+            </div>
+            <div class="node-connector"><div class="data-dot"></div></div>
+            <div class="workflow-node">
+              <div class="node-icon">🧠</div>
+              <div class="node-label">AI Parser</div>
+            </div>
+            <div class="node-connector"><div class="data-dot"></div></div>
+            <div class="workflow-node">
+              <div class="node-icon">🌐</div>
+              <div class="node-label">Web Scraper</div>
+            </div>
+            <div class="node-connector"><div class="data-dot"></div></div>
+            <div class="workflow-node">
+              <div class="node-icon">✨</div>
+              <div class="node-label">AI Clean</div>
+            </div>
+            <div class="node-connector"><div class="data-dot"></div></div>
+            <div class="workflow-node">
+              <div class="node-icon">📊</div>
+              <div class="node-label">Export</div>
+            </div>
+          </div>
+          <div class="workflow-label">
+            <strong>Voice → AI → Scrape → Clean → Export</strong> — fully
+            automated in 30 seconds
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features-section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">✨ New in 2.0</div>
+          <h2>
+            Every Feature You <span class="gradient-text">Asked For</span>
+          </h2>
+          <p>12 powerful capabilities that change how you collect data</p>
+        </div>
+        <div class="bento-grid">
+          <div class="feature-card wide scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-purple">🎤</div>
+              <h3>Voice-Based Workflow Creation</h3>
+              <p>
+                Just speak. Say "Collect laptop prices from Amazon" and watch
+                the entire scraping workflow generate automatically with
+                animated node creation.
+              </p>
+              <span class="feature-tag tag-new">New in 2.0</span>
+            </div>
+          </div>
+          <div class="feature-card scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-cyan">🧠</div>
+              <h3>AI Workflow Generator</h3>
+              <p>
+                AI analyzes your request, selects the right extraction strategy,
+                and builds the complete pipeline automatically.
+              </p>
+              <span class="feature-tag tag-ai">AI-Powered</span>
+            </div>
+          </div>
+          <div class="feature-card scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-green">💬</div>
+              <h3>Conversational Control</h3>
+              <p>
+                Chat with your workflow. Type "add a price filter" or "export to
+                Google Sheets" and watch it update in real-time.
+              </p>
+              <span class="feature-tag tag-new">New in 2.0</span>
+            </div>
+          </div>
+          <div class="feature-card wide scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-pink">🎨</div>
+              <h3>Live Workflow Animation Engine</h3>
+              <p>
+                Watch your data pipeline come alive. See data packets flow
+                through nodes in real-time, track extraction progress, and
+                visualize your entire automation working.
+              </p>
+              <span class="feature-tag tag-new">New in 2.0</span>
+            </div>
+          </div>
+          <div class="feature-card scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-orange">📱</div>
+              <h3>Monitoring App</h3>
+              <p>
+                Track running workflows, view results, and manage automations
+                from your phone. Get push notifications and control everything
+                remotely.
+              </p>
+              <span class="feature-tag tag-new">New in 2.0</span>
+            </div>
+          </div>
+          <div class="feature-card scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-cyan">🔄</div>
+              <h3>Smart Change Detection</h3>
+              <p>
+                When websites change their layout, your scrapers don't break.
+                Our AI detects structure changes and automatically adjusts
+                extraction.
+              </p>
+              <span class="feature-tag tag-ai">Self-Healing</span>
+            </div>
+          </div>
+          <div class="feature-card scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-green">🧹</div>
+              <h3>AI Data Cleaning</h3>
+              <p>
+                Raw data goes in, structured datasets come out. AI removes
+                duplicates, normalizes formats, and fixes inconsistencies.
+              </p>
+              <span class="feature-tag tag-ai">AI-Powered</span>
+            </div>
+          </div>
+          <div class="feature-card scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-purple">📊</div>
+              <h3>Auto Dataset Generator</h3>
+              <p>
+                Collect structured datasets from multiple websites for research
+                or machine learning with automatic schema alignment.
+              </p>
+              <span class="feature-tag tag-new">New in 2.0</span>
+            </div>
+          </div>
+          <div class="feature-card scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-pink">🔌</div>
+              <h3>Auto API Generation</h3>
+              <p>
+                Your scraped data automatically becomes a REST API with
+                authentication, documentation, and rate limiting.
+              </p>
+              <span class="feature-tag tag-beta">Beta</span>
+            </div>
+          </div>
+          <div class="feature-card wide scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-orange">🏪</div>
+              <h3>Workflow Templates Marketplace</h3>
+              <p>
+                Browse, share, and reuse pre-built scraping workflows. Find
+                templates for Amazon, LinkedIn, real estate, job boards, and
+                more. Community-driven and growing daily.
+              </p>
+              <span class="feature-tag tag-new">New in 2.0</span>
+            </div>
+          </div>
+          <div class="feature-card scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-cyan">⏰</div>
+              <h3>Scheduled Automation</h3>
+              <p>
+                Schedule scraping tasks to run daily, weekly, or in real-time.
+                Set up cron jobs, event triggers, and conditional execution.
+              </p>
+              <span class="feature-tag tag-new">New in 2.0</span>
+            </div>
+          </div>
+          <div class="feature-card scroll-animate">
+            <div class="feature-card-inner">
+              <div class="feature-icon-wrapper icon-green">🔔</div>
+              <h3>Smart Notifications</h3>
+              <p>
+                Get instant alerts when monitored data changes — price drops,
+                new listings, stock updates via push, email, SMS, or webhooks.
+              </p>
+              <span class="feature-tag tag-new">New in 2.0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Highlights -->
+    <section class="highlight-section">
+      <div class="container">
+        <div class="highlight-grid">
+          <div class="highlight-item scroll-animate">
+            <div class="highlight-content">
+              <div class="highlight-number">01</div>
+              <h3>Talk to Your <span class="gradient-text">Workflows</span></h3>
+              <p>
+                Modify any workflow through natural conversation. Add filters,
+                change exports, adjust schedules — all by chatting.
+              </p>
+              <ul class="highlight-features">
+                <li><span class="check">✓</span> Natural language commands</li>
+                <li><span class="check">✓</span> Real-time workflow updates</li>
+                <li><span class="check">✓</span> Context-aware suggestions</li>
+                <li><span class="check">✓</span> Voice and text input</li>
+              </ul>
+            </div>
+            <div class="highlight-visual">
+              <div class="chat-demo">
+                <div class="chat-user">
+                  "Add a price filter for items under $500"
+                </div>
+                <div class="chat-ai">
+                  ✓ Filter node added. Now showing items ≤ $500. Found 124
+                  matching products.
+                </div>
+                <div class="chat-user">"Export to Google Sheets daily"</div>
+                <div class="chat-ai">
+                  ✓ Google Sheets export configured. Scheduled daily at 9:00 AM
+                  UTC.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="highlight-item reverse scroll-animate">
+            <div class="highlight-content">
+              <div class="highlight-number">02</div>
+              <h3>Monitor From <span class="gradient-text">Anywhere</span></h3>
+              <p>
+                Your scraping command center fits in your pocket. Track every
+                workflow, view results, and get instant alerts.
+              </p>
+              <ul class="highlight-features">
+                <li><span class="check">✓</span> Real-time status updates</li>
+                <li><span class="check">✓</span> Push notifications</li>
+                <li><span class="check">✓</span> Remote start/stop control</li>
+                <li><span class="check">✓</span> Data preview on mobile</li>
+              </ul>
+            </div>
+            <div class="highlight-visual">
+              <div class="monitor-demo">
+                <div class="monitor-row">
+                  <div class="monitor-status status-running"></div>
+                  <div class="monitor-name">Amazon Price Tracker</div>
+                  <div class="monitor-metric">1,247 items</div>
+                </div>
+                <div class="monitor-row">
+                  <div class="monitor-status status-complete"></div>
+                  <div class="monitor-name">News Aggregator</div>
+                  <div class="monitor-metric">342 articles</div>
+                </div>
+                <div class="monitor-row">
+                  <div class="monitor-status status-running"></div>
+                  <div class="monitor-name">Competitor Monitor</div>
+                  <div class="monitor-metric">89 changes</div>
+                </div>
+                <div class="monitor-row">
+                  <div class="monitor-status status-queued"></div>
+                  <div class="monitor-name">Job Listings Scraper</div>
+                  <div class="monitor-metric">Scheduled 9AM</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials-section" id="testimonials">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-label">💬 Reviews</div>
+          <h2>Loved by <span class="gradient-text">Data Teams</span></h2>
+          <p>Early beta users are already seeing results</p>
+        </div>
+        <div class="testimonials-grid">
+          <div class="testimonial-card scroll-animate">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">
+              "I replaced $5K worth of custom scrapers with FlowScrape in one
+              afternoon. The voice commands are genuinely magical."
+            </p>
+            <div class="testimonial-author">
+              <div class="author-avatar avatar-1">SC</div>
+              <div class="author-info">
+                <div class="name">Sarah Chen</div>
+                <div class="role">Data Lead, TechCorp</div>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card scroll-animate">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">
+              "The self-healing extraction is the real game-changer. Amazon
+              redesigned twice — our scrapers didn't skip a beat."
+            </p>
+            <div class="testimonial-author">
+              <div class="author-avatar avatar-2">MR</div>
+              <div class="author-info">
+                <div class="name">Marcus Rodriguez</div>
+                <div class="role">Engineering Lead, DataHub</div>
+              </div>
+            </div>
+          </div>
+          <div class="testimonial-card scroll-animate">
+            <div class="testimonial-stars">★★★★★</div>
+            <p class="testimonial-text">
+              "Built a 50K-record research dataset in 2 hours. My grad students
+              would have taken 3 weeks."
+            </p>
+            <div class="testimonial-author">
+              <div class="author-avatar avatar-3">EW</div>
+              <div class="author-info">
+                <div class="name">Dr. Emma Walsh</div>
+                <div class="role">Research Director, Stanford</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Waitlist -->
+    <section class="waitlist-section" id="waitlist">
+      <div class="container">
+        <div class="waitlist-wrapper">
+          <div class="section-header">
+            <div class="section-label">🚀 Early Access</div>
+            <h2>Join the <span class="gradient-text">Waitlist</span></h2>
+            <p>Be first to experience the future of web scraping</p>
+          </div>
+          <div class="waitlist-card">
+            <div class="success-message" id="successMessage">
+              ✓ You're on the list! Check your email for a confirmation.
+            </div>
+            <div class="error-alert" id="errorAlert">
+              ✗ Something went wrong. Please try again.
+            </div>
+
+            <form id="waitlistForm">
+              <div class="form-group">
+                <label for="name">Full Name</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  class="form-input"
+                  required
+                  placeholder="John Doe"
+                />
+                <div class="error-message" id="nameError"></div>
+              </div>
+              <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="form-input"
+                  required
+                  placeholder="you@example.com"
+                />
+                <div class="error-message" id="emailError"></div>
+              </div>
+              <div class="form-group">
+                <label for="company">Company (Optional)</label>
+                <input
+                  type="text"
+                  id="company"
+                  name="company"
+                  class="form-input"
+                  placeholder="Your Company"
+                />
+              </div>
+              <div class="form-group">
+                <label for="usecase">What would you automate? (Optional)</label>
+                <input
+                  type="text"
+                  id="usecase"
+                  name="usecase"
+                  class="form-input"
+                  placeholder="e.g., Track competitor prices"
+                />
+              </div>
+              <div class="checkbox-row">
+                <input type="checkbox" id="terms" name="terms" required />
+                <label for="terms">
+                  I agree to the <a href="#">Terms of Service</a> and
+                  <a href="#">Privacy Policy</a>
+                </label>
+              </div>
+              <button type="submit" class="submit-btn" id="submitBtn">
+                <div class="spinner" id="spinner"></div>
+                <span id="btnText">Join Waitlist →</span>
+              </button>
+              <div class="email-status" id="emailStatus">
+                <div class="status-dot sending" id="statusDot"></div>
+                <span id="statusText">Sending confirmation email...</span>
+              </div>
+            </form>
+
+            <div class="social-count">
+              <div class="avatar-stack">
+                <div class="avatar avatar-1">S</div>
+                <div class="avatar avatar-2">M</div>
+                <div class="avatar avatar-3">E</div>
+                <div class="avatar avatar-4">A</div>
+                <div class="avatar avatar-count">+</div>
+              </div>
+              <div class="join-count">
+                <strong id="displayCount">1,240+</strong> already joined
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-left">© 2025 FlowScrape. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Contact</a>
+          <a href="#">Twitter</a>
+          <a href="#">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // ============================================
+      // EMAILJS CONFIGURATION
+      // ============================================
+      // Step 1: Go to https://www.emailjs.com/ and create free account
+      // Step 2: Add Gmail service → Connect chintha.vamshardhan50@gmail.com
+      // Step 3: Create email template (see below)
+      // Step 4: Replace these IDs with your actual IDs
+
+      const EMAILJS_CONFIG = {
+        publicKey: "YOUR_EMAILJS_PUBLIC_KEY", // From EmailJS Dashboard → Account → API Keys
+        serviceId: "YOUR_GMAIL_SERVICE_ID", // From EmailJS Dashboard → Email Services
+        // Template for notification to YOU (admin)
+        adminTemplateId: "YOUR_ADMIN_TEMPLATE_ID", // Template: "New Waitlist Signup"
+        // Template for confirmation to USER
+        userTemplateId: "YOUR_USER_TEMPLATE_ID", // Template: "Welcome to Waitlist"
+      };
+
+      // Initialize EmailJS
+      emailjs.init(EMAILJS_CONFIG.publicKey);
+
+      // ============================================
+      // EMAIL TEMPLATES TO CREATE IN EMAILJS
+      // ============================================
+      //
+      // TEMPLATE 1: "admin_notification" (sends to YOU)
+      // ------------------------------------------------
+      // To Email:    chintha.vamshardhan50@gmail.com
+      // Subject:     🚀 New FlowScrape Waitlist Signup: {{from_name}}
+      // Body:
+      //   New waitlist signup!
+      //
+      //   Name: {{from_name}}
+      //   Email: {{user_email}}
+      //   Company: {{company}}
+      //   Use Case: {{usecase}}
+      //   Time: {{signup_time}}
+      //
+      // ------------------------------------------------
+      //
+      // TEMPLATE 2: "user_confirmation" (sends to USER)
+      // ------------------------------------------------
+      // To Email:    {{user_email}}
+      // From Name:   FlowScrape Team
+      // Subject:     ✨ You're on the FlowScrape 2.0 Waitlist!
+      // Body:
+      //   Hi {{from_name}},
+      //
+      //   Thanks for joining the FlowScrape 2.0 waitlist! 🎉
+      //
+      //   You're now in line for early access to the most
+      //   advanced AI-powered web scraping platform.
+      //
+      //   What happens next:
+      //   • We'll notify you as soon as early access opens
+      //   • You'll get priority access before public launch
+      //   • Exclusive 50% lifetime discount for early supporters
+      //
+      //   Your position: #{{position}}
+      //
+      //   Stay tuned!
+      //   — The FlowScrape Team
+      //
+      //   P.S. Follow us on Twitter for updates: @flowscrape
+      //
+
+      // ============================================
+      // TOAST SYSTEM
+      // ============================================
+      function showToast(message, type = "success", duration = 4000) {
+        const toast = document.getElementById("toast");
+        const icons = {
+          success: "✓",
+          error: "✗",
+          info: "ℹ",
+        };
+
+        toast.className = `toast toast-${type}`;
+        toast.innerHTML = `<span>${icons[type]}</span> ${message}`;
+
+        requestAnimationFrame(() => {
+          toast.classList.add("show");
+        });
+
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, duration);
+      }
+
+      // ============================================
+      // EMAIL STATUS INDICATOR
+      // ============================================
+      function updateEmailStatus(status, text) {
+        const statusEl = document.getElementById("emailStatus");
+        const dotEl = document.getElementById("statusDot");
+        const textEl = document.getElementById("statusText");
+
+        statusEl.classList.add("show");
+        dotEl.className = `status-dot ${status}`;
+        textEl.textContent = text;
+
+        if (status === "sent" || status === "failed") {
+          setTimeout(() => {
+            statusEl.classList.remove("show");
+          }, 3000);
+        }
+      }
+
+      // ============================================
+      // WAITLIST COUNT (localStorage persistence)
+      // ============================================
+      function getWaitlistCount() {
+        const stored = localStorage.getItem("flowscrape_waitlist_count");
+        return stored ? parseInt(stored) : 500;
+      }
+
+      function incrementWaitlistCount() {
+        const current = getWaitlistCount() + 1;
+        localStorage.setItem("flowscrape_waitlist_count", current);
+        updateDisplayCount(current);
+        return current;
+      }
+
+      function updateDisplayCount(count) {
+        const formatted = count.toLocaleString() + "+";
+        document.getElementById("statCount").textContent = formatted;
+        document.getElementById("displayCount").textContent = formatted;
+      }
+
+      // Initialize count display
+      updateDisplayCount(getWaitlistCount());
+
+      // ============================================
+      // FORM SUBMISSION + EMAIL SENDING
+      // ============================================
+      const form = document.getElementById("waitlistForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const spinner = document.getElementById("spinner");
+      const btnText = document.getElementById("btnText");
+      const successMessage = document.getElementById("successMessage");
+      const errorAlert = document.getElementById("errorAlert");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        // Clear previous states
+        successMessage.classList.remove("show");
+        errorAlert.classList.remove("show");
+        document.getElementById("nameError").classList.remove("show");
+        document.getElementById("emailError").classList.remove("show");
+        document.getElementById("name").classList.remove("error");
+        document.getElementById("email").classList.remove("error");
+
+        const name = document.getElementById("name").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const company = document.getElementById("company").value.trim();
+        const usecase = document.getElementById("usecase").value.trim();
+        const terms = document.getElementById("terms").checked;
+
+        let isValid = true;
+
+        // Validate name
+        if (!name || name.length < 2) {
+          document.getElementById("nameError").textContent =
+            "Please enter your full name";
+          document.getElementById("nameError").classList.add("show");
+          document.getElementById("name").classList.add("error");
+          isValid = false;
+        }
+
+        // Validate email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email || !emailRegex.test(email)) {
+          document.getElementById("emailError").textContent =
+            "Please enter a valid email address";
+          document.getElementById("emailError").classList.add("show");
+          document.getElementById("email").classList.add("error");
+          isValid = false;
+        }
+
+        // Check duplicate
+        const existingEmails = JSON.parse(
+          localStorage.getItem("flowscrape_emails") || "[]",
+        );
+        if (existingEmails.includes(email.toLowerCase())) {
+          document.getElementById("emailError").textContent =
+            "This email is already on the waitlist!";
+          document.getElementById("emailError").classList.add("show");
+          document.getElementById("email").classList.add("error");
+          showToast("You're already on the waitlist!", "info");
+          return;
+        }
+
+        if (!terms) {
+          showToast("Please agree to the Terms of Service", "error");
+          return;
+        }
+
+        if (!isValid) return;
+
+        // Start loading
+        submitBtn.disabled = true;
+        spinner.classList.add("show");
+        btnText.textContent = "Joining...";
+
+        const newCount = incrementWaitlistCount();
+        const signupTime = new Date().toLocaleString("en-US", {
+          dateStyle: "full",
+          timeStyle: "short",
+        });
+
+        const templateParams = {
+          from_name: name,
+          user_email: email,
+          company: company || "Not provided",
+          usecase: usecase || "Not specified",
+          signup_time: signupTime,
+          position: newCount,
+        };
+
+        try {
+          // Show sending status
+          updateEmailStatus("sending", "Sending confirmation email...");
+
+          // Send admin notification email (to you)
+          const adminResult = await emailjs.send(
+            EMAILJS_CONFIG.serviceId,
+            EMAILJS_CONFIG.adminTemplateId,
+            {
+              ...templateParams,
+              to_email: "chintha.vamshardhan50@gmail.com",
+            },
+          );
+
+          console.log("Admin email sent:", adminResult.status);
+
+          // Send user confirmation email
+          try {
+            const userResult = await emailjs.send(
+              EMAILJS_CONFIG.serviceId,
+              EMAILJS_CONFIG.userTemplateId,
+              templateParams,
+            );
+            console.log("User confirmation sent:", userResult.status);
+            updateEmailStatus("sent", "Confirmation email sent! ✓");
+          } catch (userErr) {
+            console.warn("User confirmation failed:", userErr);
+            updateEmailStatus(
+              "sent",
+              "Signed up successfully! (confirmation email may take a moment)",
+            );
+          }
+
+          // Save email to prevent duplicates
+          existingEmails.push(email.toLowerCase());
+          localStorage.setItem(
+            "flowscrape_emails",
+            JSON.stringify(existingEmails),
+          );
+
+          // Save full signup data locally
+          const signups = JSON.parse(
+            localStorage.getItem("flowscrape_signups") || "[]",
+          );
+          signups.push({
+            name,
+            email,
+            company,
+            usecase,
+            time: new Date().toISOString(),
+            position: newCount,
+          });
+          localStorage.setItem("flowscrape_signups", JSON.stringify(signups));
+
+          // Show success
+          successMessage.classList.add("show");
+          showToast(
+            `Welcome aboard, ${name.split(" ")[0]}! You're #${newCount} on the waitlist.`,
+            "success",
+            5000,
+          );
+
+          // Hide form after success
+          setTimeout(() => {
+            form.style.opacity = "0";
+            form.style.transform = "translateY(-10px)";
+            form.style.transition = "all 0.4s ease";
+            setTimeout(() => {
+              form.style.display = "none";
+            }, 400);
+          }, 1000);
+        } catch (error) {
+          console.error("EmailJS Error:", error);
+
+          // Still save locally even if email fails
+          existingEmails.push(email.toLowerCase());
+          localStorage.setItem(
+            "flowscrape_emails",
+            JSON.stringify(existingEmails),
+          );
+
+          const signups = JSON.parse(
+            localStorage.getItem("flowscrape_signups") || "[]",
+          );
+          signups.push({
+            name,
+            email,
+            company,
+            usecase,
+            time: new Date().toISOString(),
+            position: newCount,
+            emailFailed: true,
+          });
+          localStorage.setItem("flowscrape_signups", JSON.stringify(signups));
+
+          updateEmailStatus("failed", "Email service unavailable");
+
+          // Check if using placeholder keys
+          if (EMAILJS_CONFIG.publicKey === "YOUR_EMAILJS_PUBLIC_KEY") {
+            successMessage.classList.add("show");
+            showToast(
+              `Signed up successfully! (Configure EmailJS for email delivery)`,
+              "info",
+              6000,
+            );
+            console.warn(
+              "⚠️ EmailJS not configured. Replace YOUR_EMAILJS_PUBLIC_KEY, YOUR_GMAIL_SERVICE_ID, YOUR_ADMIN_TEMPLATE_ID, and YOUR_USER_TEMPLATE_ID with actual values from https://emailjs.com",
+            );
+          } else {
+            errorAlert.classList.add("show");
+            showToast(
+              "Signup saved but email failed. We'll reach out manually!",
+              "error",
+            );
+          }
+        } finally {
+          submitBtn.disabled = false;
+          spinner.classList.remove("show");
+          btnText.textContent = "Join Waitlist →";
+          form.reset();
+        }
+      });
+
+      // ============================================
+      // PARTICLES
+      // ============================================
+      const particlesContainer = document.getElementById("particles");
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement("div");
+        particle.className = "particle";
+        particle.style.left = Math.random() * 100 + "%";
+        particle.style.animationDuration = Math.random() * 8 + 6 + "s";
+        particle.style.animationDelay = Math.random() * 5 + "s";
+        particle.style.width = Math.random() * 3 + 1 + "px";
+        particle.style.height = particle.style.width;
+        const colors = [
+          "rgba(99, 102, 241, 0.6)",
+          "rgba(6, 182, 212, 0.6)",
+          "rgba(236, 72, 153, 0.4)",
+          "rgba(16, 185, 129, 0.5)",
+        ];
+        particle.style.background =
+          colors[Math.floor(Math.random() * colors.length)];
+        particlesContainer.appendChild(particle);
+      }
+
+      // ============================================
+      // HEADER SCROLL
+      // ============================================
+      window.addEventListener("scroll", () => {
+        document
+          .getElementById("header")
+          .classList.toggle("scrolled", window.scrollY > 50);
+      });
+
+      // ============================================
+      // TYPING EFFECT
+      // ============================================
+      const commands = [
+        "Collect laptop prices from Amazon...",
+        "Monitor Tesla news every hour...",
+        "Extract job listings from LinkedIn...",
+        "Build a dataset of product reviews...",
+        "Track competitor prices daily...",
+      ];
+      let commandIndex = 0;
+      let charIndex = 0;
+      let isDeleting = false;
+
+      function typeEffect() {
+        const current = commands[commandIndex];
+        const typedText = document.getElementById("typedText");
+
+        if (isDeleting) {
+          typedText.textContent = current.substring(0, charIndex - 1);
+          charIndex--;
+        } else {
+          typedText.textContent = current.substring(0, charIndex + 1);
+          charIndex++;
+        }
+
+        let delay = isDeleting ? 30 : 60;
+
+        if (!isDeleting && charIndex === current.length) {
+          delay = 2000;
+          isDeleting = true;
+        } else if (isDeleting && charIndex === 0) {
+          isDeleting = false;
+          commandIndex = (commandIndex + 1) % commands.length;
+          delay = 500;
+        }
+
+        setTimeout(typeEffect, delay);
+      }
+
+      setTimeout(typeEffect, 1000);
+
+      // ============================================
+      // FEATURE CARD MOUSE TRACKING
+      // ============================================
+      document.querySelectorAll(".feature-card").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty(
+            "--mouse-x",
+            ((e.clientX - rect.left) / rect.width) * 100 + "%",
+          );
+          card.style.setProperty(
+            "--mouse-y",
+            ((e.clientY - rect.top) / rect.height) * 100 + "%",
+          );
+        });
+      });
+
+      // ============================================
+      // SCROLL ANIMATIONS
+      // ============================================
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add("visible");
+          });
+        },
+        { threshold: 0.1, rootMargin: "0px 0px -50px 0px" },
+      );
+
+      document
+        .querySelectorAll(".scroll-animate")
+        .forEach((el) => observer.observe(el));
+
+      // ============================================
+      // SMOOTH SCROLL
+      // ============================================
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          const href = this.getAttribute("href");
+          if (href !== "#") {
+            e.preventDefault();
+            document
+              .querySelector(href)
+              ?.scrollIntoView({ behavior: "smooth" });
+          }
+        });
+      });
+
+      // ============================================
+      // WORKFLOW NODE ANIMATION
+      // ============================================
+      const workflowDemo = document.querySelector(".workflow-demo");
+      if (workflowDemo) {
+        new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const nodes = entry.target.querySelectorAll(".workflow-node");
+                nodes.forEach((node, i) => {
+                  setTimeout(
+                    () => {
+                      node.classList.add("active");
+                      setTimeout(() => {
+                        if (i < nodes.length - 1)
+                          node.classList.remove("active");
+                      }, 800);
+                    },
+                    i * 500 + 500,
+                  );
+                });
+              }
+            });
+          },
+          { threshold: 0.5 },
+        ).observe(workflowDemo);
+      }
+
+      // ============================================
+      // ADMIN: VIEW ALL SIGNUPS (open browser console)
+      // ============================================
+      window.viewSignups = function () {
+        const signups = JSON.parse(
+          localStorage.getItem("flowscrape_signups") || "[]",
+        );
+        console.table(signups);
+        console.log(`Total signups: ${signups.length}`);
+        return signups;
+      };
+
+      window.exportSignupsCSV = function () {
+        const signups = JSON.parse(
+          localStorage.getItem("flowscrape_signups") || "[]",
+        );
+        if (signups.length === 0) {
+          console.log("No signups yet");
+          return;
+        }
+        const headers = Object.keys(signups[0]).join(",");
+        const rows = signups.map((s) => Object.values(s).join(",")).join("\n");
+        const csv = headers + "\n" + rows;
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `flowscrape-waitlist-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        console.log(`Exported ${signups.length} signups`);
+      };
+
+      console.log(
+        "%c🚀 FlowScrape Admin Commands:",
+        "color: #6366f1; font-weight: bold; font-size: 14px",
+      );
+      console.log(
+        "%c  viewSignups()      → View all waitlist signups",
+        "color: #64748b",
+      );
+      console.log(
+        "%c  exportSignupsCSV() → Download signups as CSV",
+        "color: #64748b",
+      );
+    </script>
+  </body>
+</html>
