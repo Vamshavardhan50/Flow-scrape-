@@ -1,0 +1,287 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Workflow {
+  id            String @id @default(uuid())
+  userId        String
+  name          String
+  description   String?
+  definition    String
+  executionPlan String?
+  creditsCost   Int @default(0)
+  status        String
+  createdAt     DateTime @default(now())
+  lastRunAt     DateTime?
+  lastRunId     String?
+  lastRunStatus String?
+  updatedAt     DateTime @updatedAt
+  cron          String?
+  nextRunAt     DateTime?
+  executions    WorkflowExecution[]
+  @@unique([name, userId])
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@index([nextRunAt])
+}
+
+model WorkflowExecution {
+  id                String @id @default(cuid())
+  workflowId        String
+  userId            String
+  trigger           String
+  status            String
+  createdAt         DateTime @default(now())
+  startedAt         DateTime?
+  completedAt       DateTime?
+  creditsConsumed   Int @default(0)
+  definition        String @default("{}")
+  phases            ExecutionPhase[]
+  workflow          Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  @@index([workflowId, createdAt])
+  @@index([workflowId, status])
+  @@index([userId, status])
+  @@index([userId, workflowId, createdAt])
+}
+
+model ExecutionPhase {
+  id                  String @id @default(cuid())
+  userId              String
+  status              String
+  number              Int
+  node                String
+  name                String
+  startedAt           DateTime?
+  completedAt         DateTime?
+  inputs              String?
+  outputs             String?
+  creditsConsumed     Int?
+  workflowExecutionId String
+  execution           WorkflowExecution @relation(fields: [workflowExecutionId], references: [id], onDelete: Cascade)
+  logs                ExecutionLog[]
+  @@index([workflowExecutionId, number])
+  @@index([workflowExecutionId, status])
+  @@index([userId, status])
+}
+
+model ExecutionLog {
+  id                    String @id @default(cuid())
+  logLevel              String
+  message               String
+  timestamp             DateTime @default(now())
+  executionPhaseId      String
+  executionPhase        ExecutionPhase @relation(fields: [executionPhaseId], references: [id], onDelete: Cascade)
+  @@index([executionPhaseId, timestamp])
+}
+
+model UserBalance {
+  userId String @id
+  credits Int @default(0)
+}
+
+model Credential {
+  id        String @id @default(cuid())
+  userId    String
+  name      String
+  value     String
+  createdAt DateTime @default(now())
+  @@unique([userId, name])
+  @@index([userId, createdAt])
+}
+
+model UserPurchase {
+  id          String @id @default(cuid())
+  userId      String
+  stripeId    String
+  description String
+  amount      Int
+  currency    String
+  date        DateTime @default(now())
+  @@index([userId, date])
+}
+
+model WorkflowTemplate {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  category    String   @default("general")
+  definition  String
+  isPublic    Boolean  @default(false)
+  forkCount   Int      @default(0)
+  usageCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  ratings     TemplateRating[]
+  @@index([userId, createdAt])
+  @@index([isPublic, category])
+}
+
+model TemplateRating {
+  id         String           @id @default(cuid())
+  userId     String
+  templateId String
+  rating     Int
+  comment    String?
+  createdAt  DateTime         @default(now())
+  template   WorkflowTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  @@unique([userId, templateId])
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  userId     String
+  workflowId String?
+  role       String
+  content    String
+  createdAt  DateTime @default(now())
+  @@index([userId, createdAt])
+  @@index([workflowId, createdAt])
+}
+
+model NotificationPreference {
+  id           String  @id @default(cuid())
+  userId       String  @unique
+  emailEnabled Boolean @default(true)
+  webhookUrl   String?
+  onSuccess    Boolean @default(false)
+  onFailure    Boolean @default(true)
+  onComplete   Boolean @default(true)
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  userId     String
+  title      String
+  message    String
+  type       String
+  read       Boolean  @default(false)
+  workflowId String?
+  executionId String?
+  createdAt  DateTime @default(now())
+  @@index([userId, read, createdAt])
+  @@index([workflowId])
+  @@index([executionId])
+}
+
+model ChangeDetectionJob {
+  id           String    @id @default(cuid())
+  userId       String
+  workflowId   String
+  url          String
+  selector     String?
+  fingerprint  String?
+  lastChecked  DateTime?
+  lastChanged  DateTime?
+  checkInterval Int      @default(3600)
+  enabled      Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  @@index([workflowId, enabled])
+  @@index([userId, enabled])
+  @@index([userId, createdAt])
+  @@index([enabled, lastChecked])
+}
+// datasource db {
+//   provider = "sqlite"
+//   url      = "file:./dev.db"
+// }
+
+// model Workflow{
+//   id            String @id @default(uuid())
+//   userId        String
+//   name          String
+//   description   String?
+//   definition    String
+//   executionPlan String?
+//   creditsCost   Int @default(0)
+//   status        String
+//   createdAt     DateTime @default(now())
+//   lastRunAt     DateTime?
+//   lastRunId     String?
+//   lastRunStatus String?
+//   updatedAt     DateTime @updatedAt
+//   cron          String? 
+//   nextRunAt     DateTime?
+//   executions    WorkflowExecution[]
+//   @@unique([name, userId])
+// }
+
+// model WorkflowExecution{
+//   id                String @id @default(cuid())
+//   workflowId        String
+//   userId            String
+//   trigger           String
+//   status            String
+//   createdAt         DateTime @default(now())
+//   startedAt         DateTime?
+//   completedAt       DateTime?
+//   creditsConsumed   Int @default(0)
+//   definition        String @default("{}")
+//   phases            ExecutionPhase[]
+//   workflow          Workflow @relation(fields: [workflowId],references: [id],onDelete: Cascade)
+
+// }
+
+// model ExecutionPhase{
+//    id                  String @id @default(cuid())
+//    userId              String
+//    status              String
+//    number              Int
+//    node                String
+//    name                String
+//    startedAt           DateTime?
+//    completedAt         DateTime?
+//    inputs              String?
+//    outputs             String?
+//    creditsConsumed     Int?
+//    workflowExecutionId String
+
+//    execution           WorkflowExecution @relation(fields: [workflowExecutionId],references: [id],onDelete: Cascade)
+//    logs                ExecutionLog[]
+// }
+
+// model ExecutionLog{
+//     id                    String @id @default(cuid())
+//     logLevel              String
+//     message               String
+//     timestamp             DateTime @default(now())
+
+//     executionPhaseId      String
+//     executionPhase       ExecutionPhase @relation(fields: [executionPhaseId],references: [id],onDelete: Cascade)
+// }
+
+// model UserBalance {
+//   userId String @id
+//   credits Int @default(0)
+// }
+
+// model Credential {
+//   id        String @id @default(cuid())
+//   userId    String
+//   name      String
+//   value     String
+//   createdAt DateTime @default(now())
+
+//   @@unique([userId,name])
+// }
+
+// model UserPurchase{
+//   id          String @id @default(cuid())
+//   userId      String
+//   stripeId    String
+//   description String
+//   amount      Int
+//   currency    String
+//   date        DateTime @default(now())
+// }

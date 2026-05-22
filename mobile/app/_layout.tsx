@@ -3,7 +3,7 @@ import {
   DefaultTheme,
   ThemeProvider,
 } from "@react-navigation/native";
-import { ClerkProvider, ClerkLoaded } from "@clerk/clerk-expo";
+import { ClerkProvider, ClerkLoaded, useAuth } from "@clerk/clerk-expo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
@@ -47,6 +47,38 @@ const CLERK_KEY =
   process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ??
   "";
 
+function ClerkTokenBridge() {
+  const { isSignedIn, getToken } = useAuth();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const syncToken = async () => {
+      try {
+        if (!isSignedIn) {
+          await SecureStore.deleteItemAsync("clerk_token");
+          return;
+        }
+
+        const token = await getToken();
+        if (!cancelled && token) {
+          await SecureStore.setItemAsync("clerk_token", token);
+        }
+      } catch {
+        // Best-effort sync; API client will simply send no token on failure.
+      }
+    };
+
+    syncToken();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [getToken, isSignedIn]);
+
+  return null;
+}
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const [loaded] = useFonts({});
@@ -60,6 +92,7 @@ export default function RootLayout() {
   return (
     <ClerkProvider publishableKey={CLERK_KEY} tokenCache={tokenCache}>
       <ClerkLoaded>
+        <ClerkTokenBridge />
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView style={{ flex: 1 }}>
             <ThemeProvider

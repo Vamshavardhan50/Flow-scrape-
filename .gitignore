@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/web/node_modules
 /.pnp
 .pnp.js
 .yarn/install-state.gz
@@ -12,6 +13,8 @@
 # next.js
 /.next/
 /out/
+/web/.next/
+/web/out/
 
 # production
 /build
@@ -29,9 +32,51 @@ yarn-error.log*
 .env*.local
 .env
 
+# expo local state
+.expo/
+mobile/.expo/
+
+# mobile IDE state
+mobile/.idea/
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Editor directories and IDE files
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+
+# Logs
+logs/
+*.log
+pnpm-debug.log*
+
+# Build / cache
+/dist/
+/.cache/
+/web/dist/
+/web/.cache/
+public/build/
+
+# Expo / React Native / mobile
+.expo/
+.expo-shared/
+mobile/.expo/
+mobile/.expo-shared/
+android/
+ios/
+android/**/build/
+ios/Pods/
+mobile/android/local.properties
+
+# Misc
+.parcel-cache/
+npm-debug.log*

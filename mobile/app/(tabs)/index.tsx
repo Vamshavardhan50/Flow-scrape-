@@ -43,7 +43,9 @@ export default function HomeScreen() {
               Good {getTimeOfDay()},{" "}
               <Text style={styles.userName}>{user?.firstName ?? "there"}</Text>
             </Text>
-            <Text style={styles.headerSub}>Here's what's happening today</Text>
+            <Text style={styles.headerSub}>
+              Here&apos;s what&apos;s happening today
+            </Text>
           </View>
           <View style={styles.creditBadge}>
             <Text style={styles.creditText}>

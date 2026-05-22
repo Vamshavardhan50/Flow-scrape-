@@ -30,7 +30,7 @@ export default function AnalyticsScreen() {
         }
       >
         <Text style={styles.title}>Analytics</Text>
-        <Text style={styles.subtitle}>This month's overview</Text>
+        <Text style={styles.subtitle}>This month&apos;s overview</Text>
 
         {/* Success Rate Ring */}
         <Animated.View entering={FadeInDown.delay(100)} style={styles.ringCard}>
