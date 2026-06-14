@@ -106,6 +106,10 @@ const config: Config = {
           "50%": { transform: "translateX(60%) scaleX(0.7)" },
           "100%": { transform: "translateX(280%) scaleX(0.4)" },
         },
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(calc(-100% - var(--gap)))" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -114,6 +118,7 @@ const config: Config = {
           "node-enter 0.45s cubic-bezier(0.34,1.56,0.64,1) forwards",
         shimmer: "shimmer 2.5s linear infinite",
         "progress-slide": "progress-slide 1.6s ease-in-out infinite",
+        marquee: "marquee var(--duration) linear infinite",
       },
     },
   },

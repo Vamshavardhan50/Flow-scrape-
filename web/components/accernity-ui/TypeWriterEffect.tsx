@@ -39,10 +39,10 @@ export const TypewriterEffect = ({
           duration: 0.5,
           delay: stagger(0.1),
           ease: "easeInOut",
-        }
+        },
       );
     }
-  }, [isInView]);
+  }, [animate, isInView]);
 
   const renderWords = () => {
     return (
@@ -56,7 +56,7 @@ export const TypewriterEffect = ({
                   key={`char-${index}`}
                   className={cn(
                     `dark:text-white text-black opacity-0 hidden`,
-                    word.className
+                    word.className,
                   )}
                 >
                   {char}
@@ -73,7 +73,7 @@ export const TypewriterEffect = ({
     <div
       className={cn(
         "text-base sm:text-xl md:text-3xl lg:text-5xl font-bold text-center",
-        className
+        className,
       )}
     >
       {renderWords()}
@@ -91,7 +91,7 @@ export const TypewriterEffect = ({
         }}
         className={cn(
           "inline-block rounded-sm w-[4px] h-4 md:h-6 lg:h-10 bg-blue-500",
-          cursorClassName
+          cursorClassName,
         )}
       ></motion.span>
     </div>
@@ -140,25 +140,31 @@ export const TypewriterEffectSmooth = ({
   };
 
   return (
-    <div className={cn("flex space-x-1 my-6", className)}>
+    <div
+      className={cn(
+        "my-6 flex w-full max-w-full items-start gap-1 overflow-hidden",
+        className,
+      )}
+    >
       <motion.div
-        className="overflow-hidden pb-2"
+        className="max-w-full overflow-hidden pb-2"
         initial={{
           width: "0%",
         }}
         whileInView={{
-          width: "fit-content",
+          width: "100%",
         }}
+        viewport={{ once: true, amount: 0.6 }}
         transition={{
-          duration: 2,
+          duration: 1.6,
           ease: "linear",
-          delay: 1,
+          delay: 0.4,
         }}
       >
         <div
-          className="text-xs sm:text-base md:text-xl lg:text:3xl xl:text-5xl font-bold"
+          className="text-xs sm:text-base md:text-xl lg:text-3xl xl:text-5xl font-bold whitespace-normal sm:whitespace-nowrap"
           style={{
-            whiteSpace: "nowrap",
+            whiteSpace: "inherit",
           }}
         >
           {renderWords()}{" "}
@@ -179,7 +185,7 @@ export const TypewriterEffectSmooth = ({
         }}
         className={cn(
           "block rounded-sm w-[4px]  h-4 sm:h-6 xl:h-12 bg-blue-500",
-          cursorClassName
+          cursorClassName,
         )}
       ></motion.span>
     </div>

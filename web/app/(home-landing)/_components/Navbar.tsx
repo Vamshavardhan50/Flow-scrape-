@@ -25,45 +25,45 @@ function Navbar() {
 
   if (isMobile) {
     return (
-      <div className="sticky top-0 left-0 z-50 bg-[#0b0f14]/70 backdrop-blur-lg">
+      <div className="sticky top-0 left-0 z-50 border-b border-border bg-muted/30/95 backdrop-blur-lg">
         {!isMobileOpen ? (
           <div className="flex items-center justify-between px-5 py-4">
             <Link
-              className="flex items-center gap-2 text-white"
+              className="flex items-center gap-2 text-foreground"
               href="/"
               aria-label="FlowScrape home"
             >
-              <ZapIcon className="h-6 w-6 text-emerald-300" />
+              <ZapIcon className="h-6 w-6 text-foreground" />
               <span className="text-sm font-semibold">FlowScrape</span>
             </Link>
             <button
               aria-label="Open navigation menu"
               onClick={() => setIsMobileOpen(true)}
-              className="rounded-full border border-white/10 bg-white/5 p-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="rounded-full border border-border bg-muted/30 p-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <MenuIcon className="h-5 w-5" />
             </button>
           </div>
         ) : (
           <aside
-            className="h-screen w-full box-border p-6 backdrop-blur-md bg-[#0b0f14]/95 absolute top-0 left-0 z-50"
+            className="absolute top-0 left-0 z-50 h-screen w-full box-border bg-muted/30/95 p-6 backdrop-blur-md"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
           >
             <div className="flex items-center justify-between">
               <Link
-                className="flex items-center gap-2 text-white"
+                className="flex items-center gap-2 text-foreground"
                 href="/"
                 aria-label="FlowScrape home"
               >
-                <ZapIcon className="h-6 w-6 text-emerald-300" />
+                <ZapIcon className="h-6 w-6 text-foreground" />
                 <span className="text-sm font-semibold">FlowScrape</span>
               </Link>
               <button
                 aria-label="Close navigation menu"
                 onClick={() => setIsMobileOpen(false)}
-                className="rounded-full border border-white/10 bg-white/5 p-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="rounded-full border border-border bg-muted/30 p-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <XIcon className="h-5 w-5" />
               </button>
@@ -73,10 +73,10 @@ function Navbar() {
                 route?.button ? (
                   <Button
                     key={route.href}
-                    className="hover:bg-white group w-max rounded-full bg-emerald-300 px-5 text-slate-900"
+                    className="group w-max rounded-full bg-muted/30 px-5 text-foreground hover:bg-muted/30"
                   >
                     <Link
-                      className="text-base font-semibold text-slate-900"
+                      className="text-base font-semibold text-foreground"
                       href={route.href}
                     >
                       {route.title}
@@ -84,7 +84,7 @@ function Navbar() {
                   </Button>
                 ) : (
                   <span
-                    className="text-base font-light text-slate-200 hover:text-white cursor-pointer select-none"
+                    className="cursor-pointer select-none text-base font-light text-foreground transition hover:text-foreground"
                     key={route.href}
                     onClick={() => {
                       scrollIntoView(route.href);
@@ -103,14 +103,14 @@ function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-[#0b0f14]/70 backdrop-blur-lg">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-muted/30/95 backdrop-blur-lg">
       <div className="flex h-16 items-center px-6 max-w-screen-xl mx-auto">
         <Link
-          className="flex items-center gap-2 text-white"
+          className="flex items-center gap-2 text-foreground"
           href="/"
           aria-label="FlowScrape home"
         >
-          <ZapIcon className="h-7 w-7 text-emerald-300" />
+          <ZapIcon className="h-7 w-7 text-foreground" />
           <span className="text-sm font-semibold">FlowScrape</span>
         </Link>
         <nav
@@ -124,13 +124,13 @@ function Navbar() {
                 href={route.href}
                 key={route.href}
               >
-                <Button className="rounded-full bg-emerald-300 px-5 text-sm font-semibold text-slate-900 hover:bg-emerald-200">
+                <Button className="rounded-full bg-muted/30 px-5 text-sm font-semibold text-foreground hover:bg-muted/30">
                   {route.title}
                 </Button>
               </Link>
             ) : (
               <button
-                className="text-sm font-medium text-slate-300 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                className="text-sm font-medium text-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 key={route.href}
                 onClick={() => {
                   scrollIntoView(route.href);
